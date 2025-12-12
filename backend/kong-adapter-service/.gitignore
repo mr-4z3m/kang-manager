@@ -1,0 +1,15 @@
+# Binaries
+/bin
+*.exe
+*.test
+*.out
+kong-adapter-service
+
+# Dependencies
+vendor/
+
+# Environment
+.env
+
+# For local only
+# kong-enterprise-admin-api.yaml

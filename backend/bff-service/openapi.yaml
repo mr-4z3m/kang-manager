@@ -1,0 +1,151 @@
+openapi: 3.0.0
+info:
+  title: BFF Service API
+  version: 1.0.0
+  description: Backend for Frontend service aggregating data from other services
+servers:
+  - url: http://localhost:8080
+    description: Local server
+paths:
+  /health:
+    get:
+      summary: Health check
+      description: Returns the health status of the service
+      responses:
+        '200':
+          description: Service is healthy
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                  message:
+                    type: string
+                    example: BFF Service is healthy
+  /api/v1/bff/dashboard:
+    get:
+      summary: Get dashboard data
+      description: Aggregates data for the main dashboard
+      responses:
+        '200':
+          description: Dashboard data retrieved
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/DashboardData'
+  /api/v1/bff/services/{id}/details:
+    get:
+      summary: Get service details
+      description: Aggregates detailed information for a specific service
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+          description: Service ID
+      responses:
+        '200':
+          description: Service details retrieved
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/ServiceDetails'
+        '404':
+          description: Service not found
+components:
+  schemas:
+    DashboardData:
+      type: object
+      properties:
+        services:
+          type: object
+          properties:
+            total:
+              type: integer
+            data:
+              type: array
+              items:
+                $ref: '#/components/schemas/KongService'
+        recent_logs:
+          type: array
+          items:
+            $ref: '#/components/schemas/ActivityLog'
+    ServiceDetails:
+      type: object
+      properties:
+        service:
+          $ref: '#/components/schemas/KongService'
+        routes:
+          type: array
+          items:
+            $ref: '#/components/schemas/KongRoute'
+    KongService:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        protocol:
+          type: string
+        host:
+          type: string
+        port:
+          type: integer
+        path:
+          type: string
+    KongRoute:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        protocols:
+          type: array
+          items:
+            type: string
+        methods:
+          type: array
+          items:
+            type: string
+        paths:
+          type: array
+          items:
+            type: string
+    ActivityLog:
+      type: object
+      properties:
+        id:
+          type: string
+        user_id:
+          type: string
+        action:
+          type: string
+        resource:
+          type: string
+        details:
+          type: object
+        created_at:
+          type: string
+          format: date-time
